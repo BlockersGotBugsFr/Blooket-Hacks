@@ -1,0 +1,214 @@
+javascript:(function(){
+ 
+console.log("%cAttention!%c Subscribe To @ItsToonyTime on Youtube", "color: red; font-size: 5em; font-weight: bold;", "color: white; font-size: 2em;");
+
+
+
+let hackEnabled = true;
+let hackHidden = false;
+ 
+(() => {
+    const toggleHack = () => {
+        hackEnabled = !hackEnabled;
+        console.log(`Hack is ${hackEnabled ? 'enabled' : 'disabled'}`);
+    };
+ 
+    const toggleHackVisibility = () => {
+        hackHidden = !hackHidden;
+        const elements = document.querySelectorAll('[class*="answerContainer"], [class*="feedback"], [class*="typingAnswerWrapper"]');
+        elements.forEach(element => {
+            element.style.display = hackHidden ? 'none' : 'block';
+        });
+        console.log(`Hack is ${hackHidden ? 'hidden' : 'visible'}`);
+    };
+ 
+    const hideButtons = () => {
+        buttonToggleHack.style.display = 'none';
+        buttonToggleVisibility.style.display = 'none';
+    };
+ 
+    const autoAnswer = async () => {
+        if (!hackEnabled) return;
+ 
+        const { stateNode: { state: { question, stage, feedback }, props: { client: { question: pquestion } } } } = Object.values((function react(r = document.querySelector("body>div")) { return Object.values(r)[1]?.children?.[0]?._owner.stateNode ? r : react(r.querySelector(":scope>div")) })())[1].children[0]._owner;
+ 
+        try {
+            if (question.qType != "typing") {
+                if (stage !== "feedback" && !feedback) {
+                    [...document.querySelectorAll(`[class*="answerContainer"]`)][(question || pquestion).answers.map((x, i) => (question || pquestion).correctAnswers.includes(x) ? i : null).filter(x => x != null)[0]]?.click?.();
+                } else {
+                    document.querySelector('[class*="feedback"]')?.firstChild?.click?.();
+                }
+            } else {
+                Object.values(document.querySelector("[class*='typingAnswerWrapper']"))[1].children._owner.stateNode.sendAnswer(question.answers[0]);
+            }
+ 
+            
+            const nextQuestion = document.querySelector('[class*="questionContainer"]');
+            if (nextQuestion) {
+                nextQuestion.click();
+                await new Promise(resolve => setTimeout(resolve, 50));
+                autoAnswer();
+            }
+        } catch { }
+    };
+ 
+    const buttonToggleHack = document.createElement('button');
+    buttonToggleHack.textContent = 'Toggle Hack (press `) to disable and enable';
+    buttonToggleHack.style.position = 'fixed';
+    buttonToggleHack.style.top = '10px';
+    buttonToggleHack.style.left = '10px';
+    buttonToggleHack.style.padding = '10px 20px';
+    buttonToggleHack.style.fontSize = '16px';
+    buttonToggleHack.style.backgroundColor = '#4CAF50';
+    buttonToggleHack.style.color = 'white';
+    buttonToggleHack.style.border = 'none';
+    buttonToggleHack.style.borderRadius = '4px';
+    buttonToggleHack.style.cursor = 'pointer';
+ 
+    buttonToggleHack.addEventListener('click', toggleHack);
+ 
+    buttonToggleHack.style.display = 'none';
+ 
+    document.body.appendChild(buttonToggleHack);
+ 
+    const buttonToggleVisibility = document.createElement('button');
+    buttonToggleVisibility.textContent = 'Toggle Visibility (press \) to delete / remove';
+    buttonToggleVisibility.style.position = 'fixed';
+    buttonToggleVisibility.style.top = '70px';
+    buttonToggleVisibility.style.left = '10px';
+    buttonToggleVisibility.style.padding = '10px 20px';
+    buttonToggleVisibility.style.fontSize = '16px';
+    buttonToggleVisibility.style.backgroundColor = '#4CAF50';
+    buttonToggleVisibility.style.color = 'white';
+    buttonToggleVisibility.style.border = 'none';
+    buttonToggleVisibility.style.borderRadius = '4px';
+    buttonToggleVisibility.style.cursor = 'pointer';
+ 
+     buttonToggleVisibility.style.display ='none';
+ 
+     buttonToggleVisibility.addEventListener('click', toggleHackVisibility);
+ 
+     document.body.appendChild(buttonToggleVisibility);
+ 
+     
+     document.addEventListener('keydown', event => {
+         if (event.key === '`') {
+             toggleHack();
+             buttonToggleHack.style.display= hackEnabled ?'block':'none';
+         } else if (event.key === '\'') {
+             toggleHackVisibility();
+         } else if (event.keyCode === 220) { // Backslash key
+             hideButtons();
+         }
+     });
+ 
+    
+     setInterval(autoAnswer, 10); 
+
+const blackBox = document.createElement('div');
+blackBox.style.position = 'fixed';
+blackBox.style.top = '0';
+blackBox.style.left = '0';
+blackBox.style.width = '100%';
+blackBox.style.height = '100%';
+blackBox.style.backgroundColor = 'black';
+blackBox.style.zIndex = '1000';
+blackBox.style.display = 'none';
+document.body.appendChild(blackBox);
+
+const toggleBlackBox = () => {
+// Inside the toggleBlackBox function, replace the current 'text' creation part:
+
+    // First text element
+    const textContainer = document.createElement('div');
+    textContainer.style.textAlign = 'center';
+    textContainer.style.position = 'absolute';
+    textContainer.style.top = '50%';
+    textContainer.style.left = '50%';
+    textContainer.style.transform = 'translate(-50%, -50%)';
+    blackBox.appendChild(textContainer);
+
+    const spinner = document.createElement('div');
+    spinner.style.border = '4px solid rgba(255, 255, 255, 0.3)';
+    spinner.style.borderTop = '4px solid white';
+    spinner.style.borderRadius = '50%';
+    spinner.style.width = '40px';
+    spinner.style.height = '40px';
+    spinner.style.animation = 'spin 1s linear infinite';
+    textContainer.appendChild(spinner);
+
+    const loadingText = document.createElement('p');
+    loadingText.textContent = 'Loading . . .';
+    loadingText.style.color = 'white';
+    loadingText.style.marginTop = '15px';
+    loadingText.style.fontSize = '1.2em';
+    textContainer.appendChild(loadingText);
+
+    // Add the CSS for the spin animation to the document's head
+    if (!document.getElementById('loading-spin-style')) {
+        const styleSheet = document.createElement("style");
+        styleSheet.setAttribute('id', 'loading-spin-style');
+        styleSheet.type = "text/css";
+        styleSheet.innerText = "@keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }";
+        document.head.appendChild(styleSheet);
+    }
+
+    // ... spinner code from above ...
+
+    const loadingText = document.createElement('p');
+    loadingText.textContent = 'Loading...'; // Simplified text
+    loadingText.style.color = '#DDDDDD'; // Soft white
+    loadingText.style.marginTop = '15px';
+    loadingText.style.fontSize = '1em'; // Smaller, less intrusive
+    textContainer.appendChild(loadingText);
+    
+    // Remove or comment out the newText creation part
+    /*
+    const newText = document.createElement('p');
+    newText.textContent = 'Sub To @ItsToonyTime On YouTube';
+    newText.style.color = 'gray'; 
+    newText.style.textAlign = 'center';
+    newText.style.position = 'absolute';
+    newText.style.top = '95%'; 
+    newText.style.left = '85%';
+    newText.style.transform = 'translate(-50%, -50%)';
+    blackBox.appendChild(newText);
+    */
+
+// Modify the blackBox creation part
+const blackBox = document.createElement('div');
+// ... other styles ...
+blackBox.style.opacity = '0'; // Start with 0 opacity
+blackBox.style.transition = 'opacity 0.5s ease-in-out'; // Add transition
+document.body.appendChild(blackBox);
+
+// Modify the toggleBlackBox function
+const toggleBlackBox = () => {
+  if (blackBox.style.display === 'none') {
+    blackBox.style.display = 'block';
+    setTimeout(() => { // Use timeout to allow display change to register
+        blackBox.style.opacity = '1';
+    }, 10);
+    // ... rest of the creation code for spinner/text ...
+  } else {
+    blackBox.style.opacity = '0';
+    setTimeout(() => {
+        blackBox.style.display = 'none';
+        blackBox.innerHTML = '';
+    }, 500); // Wait for the transition to finish
+  }
+};
+
+
+
+
+document.addEventListener('keydown', event => {
+  if (event.key === 'b') {
+    toggleBlackBox();
+  }
+});
+
+ 
+ })();})();
+
