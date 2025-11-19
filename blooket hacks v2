@@ -1,0 +1,210 @@
+javascript:(function () {
+  console.log(
+    "%cAttention!%c Subscribe To @ItsToonyTime on YouTube",
+    "color: red; font-size: 5em; font-weight: bold;",
+    "color: white; font-size: 2em;"
+  );
+
+  let hackEnabled = true;
+  let hackHidden = false;
+
+  // === TOGGLE FUNCTIONS ===
+  const toggleHack = () => {
+    hackEnabled = !hackEnabled;
+    console.log(`Hack is ${hackEnabled ? "enabled" : "disabled"}`);
+  };
+
+  const toggleHackVisibility = () => {
+    hackHidden = !hackHidden;
+    const elements = document.querySelectorAll(
+      '[class*="answerContainer"], [class*="feedback"], [class*="typingAnswerWrapper"]'
+    );
+    elements.forEach((element) => {
+      element.style.display = hackHidden ? "none" : "block";
+    });
+    console.log(`Hack is ${hackHidden ? "hidden" : "visible"}`);
+  };
+
+  const hideButtons = () => {
+    buttonToggleHack.style.display = "none";
+    buttonToggleVisibility.style.display = "none";
+  };
+
+
+  // === AUTO ANSWER ===
+  const autoAnswer = async () => {
+    if (!hackEnabled) return;
+
+    try {
+      const react = (r = document.querySelector("body>div")) =>
+        Object.values(r)[1]?.children?.[0]?._owner?.stateNode
+          ? r
+          : react(r.querySelector(":scope>div"));
+
+      const {
+        stateNode: {
+          state: { question, stage, feedback },
+          props: {
+            client: { question: pquestion },
+          },
+        },
+      } = Object.values(react())[1].children[0]._owner;
+
+
+      if (question.qType !== "typing") {
+        if (stage !== "feedback" && !feedback) {
+          const index = (question || pquestion).answers
+            .map((x, i) =>
+              (question || pquestion).correctAnswers.includes(x) ? i : null
+            )
+            .filter((x) => x != null)[0];
+          document
+            .querySelectorAll(`[class*="answerContainer"]`)
+            [index]?.click?.();
+        } else {
+          document.querySelector('[class*="feedback"]')?.firstChild?.click?.();
+        }
+      } else {
+        Object.values(
+          document.querySelector("[class*='typingAnswerWrapper']")
+        )[1].children._owner.stateNode.sendAnswer(question.answers[0]);
+      }
+
+      const nextQuestion = document.querySelector('[class*="questionContainer"]');
+      if (nextQuestion) {
+        nextQuestion.click();
+        await new Promise((r) => setTimeout(r, 50));
+        autoAnswer();
+      }
+    } catch (err) {
+      // prevent crash
+    }
+  };
+
+
+  // === BUTTONS ===
+  const buttonToggleHack = document.createElement("button");
+  buttonToggleHack.textContent = "Toggle Hack (`)";
+  Object.assign(buttonToggleHack.style, {
+    position: "fixed",
+    top: "10px",
+    left: "10px",
+    padding: "10px 20px",
+    fontSize: "16px",
+    backgroundColor: "#4CAF50",
+    color: "white",
+    border: "none",
+    borderRadius: "4px",
+    cursor: "pointer",
+    zIndex: "10000",
+  });
+  buttonToggleHack.addEventListener("click", toggleHack);
+  document.body.appendChild(buttonToggleHack);
+
+  const buttonToggleVisibility = document.createElement("button");
+  buttonToggleVisibility.textContent = "Toggle Visibility (')";
+  Object.assign(buttonToggleVisibility.style, {
+    position: "fixed",
+    top: "70px",
+    left: "10px",
+    padding: "10px 20px",
+    fontSize: "16px",
+    backgroundColor: "#4CAF50",
+    color: "white",
+    border: "none",
+    borderRadius: "4px",
+    cursor: "pointer",
+    zIndex: "10000",
+  });
+  buttonToggleVisibility.addEventListener("click", toggleHackVisibility);
+  document.body.appendChild(buttonToggleVisibility);
+
+  // === BLACK BOX OVERLAY ===
+  const blackBox = document.createElement("div");
+  Object.assign(blackBox.style, {
+    position: "fixed",
+    top: "0",
+    left: "0",
+    width: "100%",
+    height: "100%",
+    backgroundColor: "black",
+    zIndex: "9999",
+    display: "none",
+    opacity: "0",
+    transition: "opacity 0.5s ease-in-out",
+  });
+  document.body.appendChild(blackBox);
+
+  const toggleBlackBox = () => {
+    if (blackBox.style.display === "none") {
+      blackBox.style.display = "block";
+      blackBox.innerHTML = "";
+
+      const textContainer = document.createElement("div");
+      Object.assign(textContainer.style, {
+        textAlign: "center",
+        position: "absolute",
+        top: "50%",
+        left: "50%",
+        transform: "translate(-50%, -50%)",
+      });
+
+      const spinner = document.createElement("div");
+      Object.assign(spinner.style, {
+        border: "4px solid rgba(255, 255, 255, 0.3)",
+        borderTop: "4px solid white",
+        borderRadius: "50%",
+        width: "40px",
+        height: "40px",
+        animation: "spin 1s linear infinite",
+      });
+      textContainer.appendChild(spinner);
+
+      const loadingText = document.createElement("p");
+      loadingText.textContent = "Loading...";
+      Object.assign(loadingText.style, {
+        color: "white",
+        marginTop: "15px",
+        fontSize: "1.2em",
+      });
+      textContainer.appendChild(loadingText);
+
+
+      blackBox.appendChild(textContainer);
+
+      if (!document.getElementById("loading-spin-style")) {
+        const styleSheet = document.createElement("style");
+        styleSheet.id = "loading-spin-style";
+        styleSheet.innerText =
+          "@keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }";
+        document.head.appendChild(styleSheet);
+      }
+
+      setTimeout(() => (blackBox.style.opacity = "1"), 10);
+    } else {
+      blackBox.style.opacity = "0";
+      setTimeout(() => {
+        blackBox.style.display = "none";
+        blackBox.innerHTML = "";
+      }, 500);
+    }
+  };
+
+  // === KEYBOARD SHORTCUTS ===
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "`") {
+      toggleHack();
+      buttonToggleHack.style.opacity = hackEnabled ? "1" : "0.6";
+    } else if (event.key === "'") {
+      toggleHackVisibility();
+    } else if (event.keyCode === 220) {
+      hideButtons();
+    } else if (event.key.toLowerCase() === "b") {
+      toggleBlackBox();
+    }
+  });
+
+
+  // === LOOP ===
+  setInterval(autoAnswer, 10);
+})();
